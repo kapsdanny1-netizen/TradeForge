@@ -16,3 +16,45 @@
 .mock-chart{position:relative}.hero-asset{display:flex;align-items:center;gap:6px}.hero-asset .pair-flag{width:24px;height:24px}.mock-top small{margin-left:0}.preview-market-note{margin-top:30px;padding:22px;border:1px solid #2b4c42;border-radius:6px;color:#9bc7b5;display:flex;align-items:center;gap:10px;font-size:11px}
 .auth-error,.auth-notice{padding:10px 12px;border-radius:5px;font-size:11px;line-height:1.6}.auth-error{color:#ffb1b1;background:#442a2d}.auth-notice{color:#a1f3d6;background:#1a3a30}.auth-submit:disabled{opacity:.6;cursor:wait;transform:none}.signout-button{display:flex;align-items:center;gap:8px;width:100%;padding:10px 8px;border:0;background:none;color:#94aaa1;font-size:11px;text-align:left}.signout-button:hover{color:#e9fff6}
 .profile-email{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Calm, purposeful motion throughout the workspace. Content remains visible if animations are unavailable. */
+@keyframes tf-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes tf-soft-glow { 0%,100% { box-shadow: 0 0 0 0 #4ce4c533; } 50% { box-shadow: 0 0 0 6px #4ce4c500; } }
+@keyframes tf-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy, .hero-visual, .auth-card, .main-content { animation: tf-enter .55s cubic-bezier(.2,.7,.2,1) both; }
+  .hero-visual { animation-delay: .1s; }
+  .landing .section, .preview-section, .cta { animation: tf-enter .7s ease-out both; }
+  .main-content .stat-card, .main-content .panel, .main-content .content-panel, .feature, .steps > * { animation: tf-enter .5s ease-out both; }
+  .main-content .stat-card:nth-child(2), .feature:nth-child(2), .steps > :nth-child(2) { animation-delay: .06s; }
+  .main-content .stat-card:nth-child(3), .feature:nth-child(3), .steps > :nth-child(3) { animation-delay: .12s; }
+  .main-content .stat-card:nth-child(4), .feature:nth-child(4), .steps > :nth-child(4) { animation-delay: .18s; }
+  .floating-label, .float-profit { animation: tf-float 5s ease-in-out infinite; }
+  .float-profit { animation-delay: -2.5s; }
+  .pulse, .tiny-dot { animation: tf-soft-glow 2.8s ease-in-out infinite; }
+  .lucide { transition: transform .22s ease, color .22s ease, opacity .22s ease; }
+  :is(a,button,.feature,.stat-card):is(:hover,:focus-visible) .lucide { transform: translateY(-2px) scale(1.08); }
+  .brand-mark, .pair-flag, .auth-icon, .feature-top > span { transition: transform .25s ease, box-shadow .25s ease; }
+  :is(a,button,.feature,.pair-row):is(:hover,:focus-visible) :is(.brand-mark,.pair-flag,.feature-top > span) { transform: translateY(-2px) scale(1.05); }
+  .auth-card:focus-within .auth-icon { transform: rotate(-5deg) scale(1.05); box-shadow: 0 0 24px #48e1c41f; }
+  :is(.stat-card,.content-panel,.panel,.side-nav a,.icon-button,.auth-tabs a) { transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+  :is(.stat-card,.content-panel,.panel):hover { border-color: #42685d; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Page-specific photography and the supplied atmospheric market artwork. */
+.hero::before { content: ''; position: absolute; inset: 0 calc((1220px - 100vw)/2); background: linear-gradient(90deg, #07131de8 0%, #07131dbb 43%, #07131d36 100%), linear-gradient(0deg, #0a151a 0%, transparent 25%), url('/backgrounds/home-human.jpg') right center / cover no-repeat; pointer-events: none; }
+.auth-page { background: linear-gradient(90deg, #07121ee8, #07121e9c), url('/backgrounds/auth-human.jpg') center / cover no-repeat; }
+.auth-card { background: #10221fee; backdrop-filter: blur(16px); }
+.app-main { --page-image: url('/backgrounds/terminal.png'); background: linear-gradient(90deg, #09151de6, #09151db8), var(--page-image) center top / cover fixed no-repeat; }
+.page-portfolio .app-main { --page-image: url('/backgrounds/portfolio-human.jpg'); }
+.page-calendar .app-main { --page-image: url('/backgrounds/calendar.png'); }
+.page-risk .app-main { --page-image: url('/backgrounds/risk.png'); }
+.page-journal .app-main { --page-image: url('/backgrounds/journal-human.jpg'); }
+.page-settings .app-main { --page-image: url('/backgrounds/settings.png'); }
+.topbar { background: #0e1a1fea; }
+@media(max-width: 1300px) { .hero::before { inset-inline: -40px; } }
+@media(max-width: 800px) { .hero::before { inset-inline: -18px; background-position: center, center, 69% center; } .app-main { background-attachment: scroll; } }

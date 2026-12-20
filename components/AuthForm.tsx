@@ -7,7 +7,7 @@ import {createSupabaseBrowser} from '@/lib/supabase/client';
 import {safeNext} from '@/lib/supabase/config';
 export default function AuthForm({mode}:{mode:'login'|'register'}){
  const router=useRouter();const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [notice,setNotice]=useState('');
- useEffect(()=>{const issue=new URLSearchParams(window.location.search).get('error');if(issue==='confirmation')setError('The confirmation link is invalid or expired. Please try registering again or sign in.');if(issue==='configuration')setError('Authentication is not configured. Please contact support.');},[]);
+ useEffect(()=>{const issue=new URLSearchParams(window.location.search).get('error');if(issue==='confirmation')setError('The confirmation link is invalid or expired. Please try registering again or sign in.');if(issue==='configuration')setError('Sign-in is temporarily unavailable because authentication is not configured. Please contact support.');},[]);
  async function submit(event:React.FormEvent<HTMLFormElement>){event.preventDefault();if(busy)return;setBusy(true);setError('');setNotice('');
   try{
    const supabase=createSupabaseBrowser();
