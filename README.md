@@ -27,6 +27,24 @@ Forex size is in standard lots (100,000 base units), with simplified 100:1 margi
 
 ## FCS WebSocket market data
 
-Set `FCS_WEBSOCKET_KEY` in `.env.local` (server-side only) and restart Next.js. A single FCS v4 client per Node.js process subscribes to the terminal's forex, Binance crypto, and NASDAQ stock symbols. Its received prices are relayed to the browser over `/api/market-stream` using server-sent events; the credential is never included in the browser bundle or stream. Received FCS quotes take priority while fresh; the existing data sources and demo values remain available when FCS is unavailable. The quote time shown is the server's receipt time, not a guarantee of exchange-time freshness; FCS may delay data depending on the plan. Changes are not calculated from FCS candle opens, so the change display is unavailable for those quotes.
+Set `FCS_WEBSOCKET_KEY` in `.env.local` (server-side only) and restart Next.js. Each viewer opens a short-lived FCS v4 relay that subscribes to the terminal's forex, Binance crypto, and NASDAQ stock symbols. Its received prices are relayed to the browser over `/api/market-stream` using server-sent events; the credential is never included in the browser bundle or stream. Received FCS quotes take priority while fresh; the existing data sources and demo values remain available when FCS is unavailable. The quote time shown is the server's receipt time, not a guarantee of exchange-time freshness; FCS may delay data depending on the plan. Changes are not calculated from FCS candle opens, so the change display is unavailable for those quotes.
 
-An FCS **WebSocket** entitlement is required, and access to crypto, stocks, individual symbols, and update rates depends on the provider's plan. Unsupported subscriptions simply receive no data. Market hours, networking, and provider limits also affect availability. The FCS integration requires a long-running Node.js server and outbound access to `ws-v4.fcsapi.com`; process-local connections are not shared between server instances and are unsuitable for stateless/serverless deployments without a separate streaming service. Initial historical candles older than their allowed interval are discarded. Stops, orders, and balances remain entirely local simulations even when FCS market quotes are available. Run `npm test` to test quote normalization and rejection.
+An FCS **WebSocket** entitlement is required, and access to crypto, stocks, individual symbols, and update rates depends on the provider's plan. Unsupported subscriptions simply receive no data. Market hours, networking, and provider limits also affect availability. The FCS relay uses a Node.js function with outbound access to `ws-v4.fcsapi.com`. Each browser tab creates an upstream connection for up to 45 seconds; the browser automatically reconnects when the response ends, staying within the configured 60-second function duration. This consumes one FCS connection per viewer and Vercel function execution time; plan limits, costs, function duration settings, network interruptions and connection quotas can disrupt updates. The public endpoint has no user authentication or distributed rate limiting, so protect it before sharing broadly; otherwise visitors can consume your FCS connection allowance. For larger deployments, use an authenticated shared streaming service instead. Initial historical candles older than their allowed interval are discarded. Stops, orders, and balances remain entirely local simulations even when FCS market quotes are available. Run `npm test` to test quote normalization and rejection.
+
+## CoinMarketCap setup and key check
+
+CoinMarketCap is an optional, server-side CLI starter; it is not yet connected to the terminal's quote feeds. In `.env.local` (create it if absent), add the following line and replace the value locally:
+
+```dotenv
+CMC_PRO_API_KEY=your_key_here
+```
+
+Do not put the key in a `NEXT_PUBLIC_` variable, source code, Git, or browser code. `.env.local` and `.env` are ignored; `.env.example` contains only an empty placeholder. If `.env.local` already exists, append the line rather than overwriting existing settings. Next.js loads `.env.local` automatically; the CLI explicitly uses `@next/env` to apply the same loading rules. For deployments, set `CMC_PRO_API_KEY` as a sensitive server-side Vercel environment variable and redeploy.
+
+```bash
+npm run cmc -- check           # GET /v2/simple/price?id=1
+npm run cmc -- map 100 1      # lookup IDs, names and slugs; page through with start
+npm run cmc -- prices 1,1027  # one bundled price request by CMC ID
+```
+
+Confirm asset names and slugs in the map before selecting IDs: symbols can be ambiguous. Each CLI invocation uses an in-memory 60-second cache and combines identical concurrent requests. The cache is process-local, so separate command invocations or serverless instances do not share it. A 429 is retried once after 60 seconds; daily or monthly quota exhaustion may take longer to reset. API credit use and endpoint availability depend on your plan. These CLI calls do not place orders. Run `npm test` for offline mocked client tests. The CMC API host must be reachable from your machine to test a real key.
