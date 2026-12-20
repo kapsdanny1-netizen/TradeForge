@@ -21,7 +21,7 @@ The server polls and caches snapshots for approximately one minute. APIs can be 
 
 ## Previous demo records
 
-Trading is disabled. The app preserves existing demo balances, positions, history, and notes in browser localStorage without opening, closing, or automatically modifying positions. Portfolio and journal pages can show old simulated records; they are not real broker accounts. Clearing site data resets local records. The login screen remains a placeholder and is not real authentication.
+Trading is disabled. The app preserves existing demo balances, positions, history, and notes in browser localStorage without opening, closing, or automatically modifying positions. Portfolio and journal pages can show old simulated records; they are not real broker accounts. Clearing site data resets local records. Accounts use Supabase Auth with required email confirmation; see setup below.
 
 ## FCS WebSocket market data
 
@@ -52,3 +52,11 @@ Confirm asset names and slugs in the map before selecting IDs: symbols can be am
 The terminal displays historical candlesticks for the supported Binance USDT crypto pairs and refreshes them every 15 seconds. Availability depends on Binance access and market conditions. Forex and stock historical charts are currently unavailable and display an error instead of generated candles. Quotes and chart bars can come from different sources. The portfolio equity curve remains illustrative.
 
 The landing-page market card and terminal use provider quotes rather than illustrative prices. Binance access is region-dependent, FCS requires an active WebSocket entitlement, and Finnhub stock quotes and logos require `FINNHUB_API_KEY` in `.env.local` or your deployment environment. CoinMarketCap cryptocurrency IDs are checked against its public ID map and metadata logos are cached server-side. The FCS public demo key is not used for market quotes.
+
+## Authentication and email verification
+
+TradeForge uses Supabase Auth email/password accounts. All workspace pages require a server-validated session with a confirmed email; the public landing page and market-data APIs remain public. Registration sends a verification email, and the confirmation link must be opened in the browser where registration was started. The account menu supports sign-out. Auth fails closed if Supabase is unreachable or not configured.
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` and in the Vercel project environment (the integration's `NEXT_PUBLIC_SUPABASE_ANON_KEY` is also accepted). These are the client-safe URL and publishable/anon key, **never** a service-role/secret key. Add the deployment's exact `https://YOUR_DOMAIN/auth/callback` and local `http://localhost:3000/auth/callback` to Supabase Authentication → URL Configuration → Redirect URLs, and set the production Site URL to your actual deployed site. Add preview callback URLs you intend to use as well. Do not use a broad wildcard. Keep email provider enabled, email confirmation required, and unverified sign-ins disabled in Supabase Auth settings. Supabase's default email service is rate-limited and may only send to authorized addresses; configure custom SMTP for public signups.
+
+Authentication protects workspace routes, not the public data endpoints. Existing demo journal, settings, and portfolio data remain in browser localStorage, now scoped per Supabase user ID; they are not synced to Supabase or protected from someone with access to the same browser profile. Legacy unscoped demo data is not automatically imported and remains untouched. This app does not support broker execution.
