@@ -1,0 +1,2 @@
+import {AssetClass} from '@/lib/market';
+export default function AssetSwitcher({value,onChange,all=false}:{value:AssetClass|'All';onChange:(v:AssetClass|'All')=>void;all?:boolean}){return <div className="asset-switcher" role="group" aria-label="Asset class">{(all?['All','Forex','Crypto','Stocks']:['Forex','Crypto','Stocks']).map(v=><button key={v} type="button" aria-pressed={value===v} className={value===v?'active':''} onClick={()=>onChange(v as AssetClass|'All')}>{v}</button>)}</div>}
