@@ -1,2 +1,2 @@
-import AuthForm from '@/components/AuthForm';
-export default function Register(){return <AuthForm mode="register"/>}
+import {redirect} from 'next/navigation';
+export default function Page(){redirect('/terminal');}
